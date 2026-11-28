@@ -1,0 +1,13 @@
+{
+  "appId": "com.koileap.game",
+  "appName": "Koi Leap",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#e6f5f7",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "NativePurchases": { "autoFinishTransactions": true }
+  }
+}

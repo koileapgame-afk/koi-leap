@@ -1,0 +1,37 @@
+# Build Koi Leap for iPhone/iPad on Codemagic's Macs and send it to TestFlight.
+# You do not need your own Mac. Setup steps are in HUONG-DAN.md, part 3.
+workflows:
+  ios-testflight:
+    name: Koi Leap · iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: KoiLeap ASC key        # the name you give the App Store Connect API key in Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.koileap.game     # must match capacitor.config.json and App Store Connect
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Copy the game into the iOS project
+        script: npx cap sync ios
+      - name: Set up signing
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          cd ios/App
+          agvtool new-version -all $BUILD_NUMBER
+      - name: Build the app
+        script: |
+          xcode-project build-ipa \
+            --project "ios/App/App.xcodeproj" \
+            --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
